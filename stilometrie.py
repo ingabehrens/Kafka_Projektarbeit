@@ -9,14 +9,13 @@ import pandas as pd
 import nltk
 from nltk.tokenize import word_tokenize
 
-# sicherstellen, dass der Tokenizer‑Datensatz existiert
 nltk.download("punkt", quiet=True)
 
 # 1. Textvorbereitung
 
 def bereinige_text(text: str) -> str:
     """Entfernt Header/Footer und normalisiert Whitespace."""
-    # Gutenberg-Header entfernen
+   
     start_marker = re.search(
         r"\*\*\* START OF (THE|THIS) PROJECT GUTENBERG", text, re.IGNORECASE
     )
@@ -28,9 +27,9 @@ def bereinige_text(text: str) -> str:
     if end_marker:
         text = text[: end_marker.start()]
 
-    # Überschriften-Zeilen (alle Großbuchstaben, kurz) entfernen
+ 
     text = re.sub(r"\n[A-ZÄÖÜ\s]{2,40}\n", "\n", text)
-    # Mehrfache Leerzeilen normalisieren
+
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
@@ -87,7 +86,6 @@ def lade_korpus(
         roh = lade_text(datei)
         tokens = tokenisiere(roh)
 
-        # Modellname aus Dateiname extrahieren
         modell = _extrahiere_modell(datei.stem)
         texte[text_id] = {
             "tokens": tokens,
