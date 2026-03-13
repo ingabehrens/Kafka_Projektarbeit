@@ -14,7 +14,7 @@ nltk.download("punkt", quiet=True)
 # 1. Textvorbereitung
 
 def bereinige_text(text: str) -> str:
-    """Entfernt Header/Footer und normalisiert Whitespace."""
+    
    
     start_marker = re.search(
         r"\*\*\* START OF (THE|THIS) PROJECT GUTENBERG", text, re.IGNORECASE
@@ -35,7 +35,7 @@ def bereinige_text(text: str) -> str:
 
 
 def tokenisiere(text: str, sprache: str = "german") -> list[str]:
-    """Tokenisiert mit NLTK und normalisiert (Kleinbuchstaben, nur Wörter)."""
+    
     text = bereinige_text(text)
     tokens = word_tokenize(text.lower(), language=sprache)
     tokens = [t for t in tokens if re.match(r"^[a-zäöüß]+$", t, re.UNICODE)]
@@ -45,7 +45,7 @@ def tokenisiere(text: str, sprache: str = "german") -> list[str]:
 # 2. Korpus laden
 
 def lade_text(pfad: str | Path) -> str:
-    """Liest eine Textdatei."""
+   
     pfad = Path(pfad)
     try:
         return pfad.read_text(encoding="utf-8")
@@ -58,11 +58,7 @@ def lade_korpus(
     llm_verzeichnis: str | Path = "corpus/llm",
     mfw: int = 500,
 ) -> tuple[pd.DataFrame, dict]:
-    """
-    Lädt alle Texte aus beiden Verzeichnissen und gibt zurück:
-      - DataFrame: Zeilen = Texte, Spalten = relative Wortfrequenzen (MFW)
-      - metadata: dict mit Label, Autor, Dateipfad pro Text-ID
-    """
+    
     kafka_dir = Path(kafka_verzeichnis)
     llm_dir = Path(llm_verzeichnis)
 
@@ -99,11 +95,11 @@ def lade_korpus(
             "Keine Texte gefunden."
         )
 
-    # MFW über gesamten Korpus bestimmen
+    
     alle_tokens = [t for d in texte.values() for t in d["tokens"]]
     haeufigste = [w for w, _ in Counter(alle_tokens).most_common(mfw)]
 
-    # Relative Frequenzmatrix aufbauen
+    
     zeilen = {}
     for text_id, daten in texte.items():
         gesamt = len(daten["tokens"])
@@ -141,21 +137,13 @@ def berechne_delta(
     df: pd.DataFrame,
     methode: str = "classic",
 ) -> pd.DataFrame:
-    """
-    Berechnet Burrows' Delta zwischen allen Textpaaren.
-
-    Methoden:
-      - "classic"  : originales Delta (z-score-normalisiert, Manhattan)
-      - "cosine"   : Cosine Delta (z-scores, dann Cosine-Distanz)
-
-    Gibt eine quadratische Distanzmatrix zurück.
-    """
+    
     X = df.values.astype(float)
     labels = list(df.index)
     n = len(labels)
 
     if methode == "classic":
-        # Normalisierung über alle Texte
+        
         mu = X.mean(axis=0)
         sigma = X.std(axis=0)
         sigma[sigma == 0] = 1 
@@ -204,10 +192,7 @@ def cluster_texte(
 # 5. Zusammenfassende Statistiken
 
 def zusammenfassung(df: pd.DataFrame, metadata: dict, top_n: int = 20) -> pd.DataFrame:
-    """
-    Gibt für jeden Text die top_n häufigsten Wörter und Grundstatistiken zurück.
-    Nützlich für die Notebook-Exploration.
-    """
+    
     rows = []
     for text_id, row in df.iterrows():
         top_woerter = row.nlargest(top_n).to_dict()
