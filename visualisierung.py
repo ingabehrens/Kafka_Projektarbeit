@@ -119,9 +119,7 @@ def plot_pca(
     speicherpfad: str | None = None,
     ax=None,
 ) -> plt.Figure:
-    """
-    PCA-Projektion in 2D.
-    """
+    
     _setup_stil()
 
     X = StandardScaler().fit_transform(df.values)
